@@ -1,26 +1,20 @@
 <?php
-// conexion.php - Conexión a Neon
+// conexion.php - Usa variables de entorno (seguro para Railway)
 
-// TUS DATOS REALES
-$host = 'ep-plain-bar-abibmynj-pooler.eu-west-2.aws.neon.tech';
-$port = '5432';
-$dbname = 'neondb';
-$user = 'neondb_owner';
-$password = 'npg_KzoWgC5d3rTt';
+$host = getenv('DB_HOST') ?: 'localhost';
+$port = getenv('DB_PORT') ?: '5432';
+$dbname = getenv('DB_NAME') ?: 'vtc_panel';
+$user = getenv('DB_USER') ?: 'postgres';
+$password = getenv('DB_PASSWORD') ?: '';
 
 try {
-    // Conectamos con SSL (obligatorio en Neon)
     $conexion = new PDO(
         "pgsql:host=$host;port=$port;dbname=$dbname;sslmode=require",
         $user,
         $password
     );
-    
-    // Configuramos para que muestre errores
     $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    
-    echo "✅ Conexión exitosa a Neon (base de datos: $dbname)";
-    
+    $conexion->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 } catch(PDOException $e) {
     die("❌ Error de conexión: " . $e->getMessage());
 }
